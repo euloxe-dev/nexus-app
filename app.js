@@ -615,6 +615,153 @@
     return { text: `Был ${diffD}\u00A0дн. назад`, cls: '', dot: 'offline' };
   }
 
+  function getActiveNodeStatusBanner(sub) {
+    if (!sub || sub.status !== 'active') return null;
+    const b = sub.node_status_banner;
+    if (!b || typeof b !== 'object') return null;
+    if (b.mode !== 'degraded' && b.mode !== 'recovered') return null;
+    const hasNodes = (Array.isArray(b.degraded_nodes) && b.degraded_nodes.length > 0)
+      || (Array.isArray(b.recovered_nodes) && b.recovered_nodes.length > 0);
+    if (!hasNodes && !b.headline) return null;
+    return b;
+  }
+
+  function renderBarnumCard(sub, viewer, banner) {
+    const card = $('barnum-card');
+    const orb = $('barnum-orb') || card?.querySelector('.siri-orb');
+    const titleEl = $('viewer-name');
+    const textEl = $('barnum-text');
+    const degChipsEl = $('barnum-degraded-chips');
+    const chipsEl = $('barnum-chips');
+    const chevEl = $('barnum-chevron');
+    if (!card || !titleEl) return;
+
+    if (!banner) {
+      const fortune = dailyFortune(viewer);
+      card.className = 'barnum-card';
+      card.dataset.statusMode = '';
+      card.removeAttribute('role');
+      card.removeAttribute('tabindex');
+      card.removeAttribute('aria-label');
+      if (orb) orb.className = 'siri-orb';
+      if (chevEl) chevEl.hidden = true;
+      titleEl.textContent = fortune.greeting;
+      if (textEl) textEl.textContent = fortune.text;
+      if (degChipsEl) {
+        degChipsEl.hidden = true;
+        degChipsEl.innerHTML = '';
+      }
+      if (chipsEl) {
+        chipsEl.hidden = true;
+        chipsEl.innerHTML = '';
+      }
+      return;
+    }
+
+    const degraded = Array.isArray(banner.degraded_nodes) ? banner.degraded_nodes : [];
+    const recovered = Array.isArray(banner.recovered_nodes) ? banner.recovered_nodes : [];
+    const alts = Array.isArray(banner.healthy_alternatives) ? banner.healthy_alternatives : [];
+    const nodeKey = (item) => String(item?.node || item?.country || '').trim().toUpperCase();
+    const nodeBadge = (item) => String(item?.badge || `${item?.flag ? `${item.flag} ` : ''}${item?.country || item?.node || ''}`).trim();
+
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    if (chevEl) chevEl.hidden = false;
+
+    if (banner.mode === 'degraded') {
+      card.className = 'barnum-card is-status is-degraded';
+      card.dataset.statusMode = 'degraded';
+      card.setAttribute('aria-label', 'Временные просадки маршрутов — открыть все локации');
+      if (orb) orb.className = 'siri-orb is-degraded';
+
+      if (degraded.length === 1) {
+        titleEl.textContent = banner.headline || `Временные просадки · ${nodeBadge(degraded[0])}`;
+      } else if (degraded.length > 1) {
+        titleEl.textContent = `Временные просадки · ${degraded.length}\u00A0${pluralRu(degraded.length, 'локация', 'локации', 'локаций')}`;
+      } else {
+        titleEl.textContent = banner.headline || 'Временные просадки маршрута';
+      }
+
+      if (degChipsEl) {
+        if (degraded.length > 1) {
+          degChipsEl.innerHTML = degraded
+            .map((item) => `<span class="barnum-chip is-bad"><i></i>${esc(nodeBadge(item))}</span>`)
+            .join('');
+          degChipsEl.hidden = false;
+        } else {
+          degChipsEl.innerHTML = '';
+          degChipsEl.hidden = true;
+        }
+      }
+
+      if (textEl) {
+        if (alts.length > 0) {
+          textEl.textContent = alts.length === 1
+            ? 'Переключитесь в приложении на стабильную локацию:'
+            : 'Переключитесь в приложении на стабильный маршрут:';
+        } else {
+          textEl.textContent = banner.subtext || 'У части операторов в РФ возможны перебои — мы уже восстанавливаем маршрут.';
+        }
+      }
+
+      if (chipsEl) {
+        const parts = [];
+        const recKeys = new Set(recovered.map(nodeKey));
+        const shownAltKeys = new Set();
+        for (const alt of alts) {
+          const k = nodeKey(alt);
+          if (k) shownAltKeys.add(k);
+          const isRec = Boolean(k && recKeys.has(k));
+          parts.push(`<span class="barnum-chip is-ok"><i></i>${esc(nodeBadge(alt))}${isRec ? ' <em>восст.</em>' : ''}</span>`);
+        }
+        for (const rec of recovered) {
+          const k = nodeKey(rec);
+          if (k && shownAltKeys.has(k)) continue;
+          parts.push(`<span class="barnum-chip is-ok"><i></i>${esc(nodeBadge(rec))} <em>восст.</em></span>`);
+        }
+        chipsEl.innerHTML = parts.join('');
+        chipsEl.hidden = parts.length === 0;
+      }
+      return;
+    }
+
+    // mode === 'recovered' (12-hour calm green banner)
+    card.className = 'barnum-card is-status is-recovered';
+    card.dataset.statusMode = 'recovered';
+    card.setAttribute('aria-label', 'Работа серверов восстановлена — открыть все локации');
+    if (orb) orb.className = 'siri-orb is-recovered';
+    if (degChipsEl) {
+      degChipsEl.innerHTML = '';
+      degChipsEl.hidden = true;
+    }
+
+    if (recovered.length === 1) {
+      titleEl.textContent = banner.headline || `Работа сервера ${nodeBadge(recovered[0])} восстановлена`;
+    } else if (recovered.length > 1) {
+      titleEl.textContent = 'Работа серверов восстановлена';
+    } else {
+      titleEl.textContent = banner.headline || 'Работа серверов восстановлена';
+    }
+
+    if (textEl) {
+      textEl.textContent = banner.subtext || (recovered.length > 1
+        ? 'Локации снова работают стабильно — можете подключаться снова.'
+        : 'Локация снова работает стабильно — можете подключаться снова.');
+    }
+
+    if (chipsEl) {
+      if (recovered.length > 1) {
+        chipsEl.innerHTML = recovered
+          .map((item) => `<span class="barnum-chip is-ok"><i></i>${esc(nodeBadge(item))}</span>`)
+          .join('');
+        chipsEl.hidden = false;
+      } else {
+        chipsEl.innerHTML = '';
+        chipsEl.hidden = true;
+      }
+    }
+  }
+
   function renderHome() {
     const sub = state.subscription || {};
     const viewer = state.viewer || {};
@@ -631,9 +778,8 @@
     const hasPers = Boolean(pers?.active && pers.value > 0);
     document.body.dataset.cabinetMode = state.cabinet_mode || 'inactive';
 
-    const fortune = dailyFortune(viewer);
-    $('viewer-name').textContent = fortune.greeting;
-    if ($('barnum-text')) $('barnum-text').textContent = fortune.text;
+    const nodeBanner = getActiveNodeStatusBanner(sub);
+    renderBarnumCard(sub, viewer, nodeBanner);
 
     const nowSec = Math.floor(Date.now() / 1000);
     const remSec = isFrozen ? Math.max(0, sub.frozen_seconds || 0) : Math.max(0, (sub.expires_at || 0) - nowSec);
@@ -727,8 +873,9 @@
     const routeAlertEl = $('route-alert');
 
     const hasRoutes = routesModel.uniqueRoutes.length > 0;
-    const anyDegraded = isActive && routesModel.anyDegraded;
-    const allUnknown = hasRoutes && routesModel.uniqueRoutes.every((r) => (r.status || 'unknown') === 'unknown');
+    const bannerDegraded = Boolean(isActive && nodeBanner?.mode === 'degraded');
+    const anyDegraded = isActive && (routesModel.anyDegraded || bannerDegraded);
+    const allUnknown = hasRoutes && !bannerDegraded && routesModel.uniqueRoutes.every((r) => (r.status || 'unknown') === 'unknown');
 
     if (nodeEl) {
       if (isNone && !hasRoutes) {
@@ -748,16 +895,17 @@
     }
     if (nodeBtn) {
       nodeBtn.disabled = isNone && !hasRoutes;
-      nodeBtn.classList.toggle('degraded', anyDegraded);
+      nodeBtn.classList.toggle('degraded', anyDegraded && !bannerDegraded);
+      nodeBtn.classList.toggle('confirmed-degraded', bannerDegraded);
     }
     if (nodeDot) {
       nodeDot.hidden = !isActive || !hasRoutes;
-      nodeDot.className = `node-status-dot${anyDegraded ? ' degraded' : allUnknown ? ' unknown' : ''}`;
+      nodeDot.className = `node-status-dot${bannerDegraded ? ' confirmed-degraded' : anyDegraded ? ' degraded' : allUnknown ? ' unknown' : ''}`;
     }
     if (nodeChevron) nodeChevron.hidden = isNone && !hasRoutes;
 
     if (routeAlertEl) {
-      if (isActive && routesModel.degradedPrimaries.length > 0) {
+      if (!nodeBanner && isActive && routesModel.degradedPrimaries.length > 0) {
         const badNames = routesModel.degradedPrimaries.map((r) => r.country).join(', ');
         const healthyAlt = routesModel.uniqueRoutes.find((r) => r.status === 'ok' && !routesModel.degradedPrimaries.some((d) => d.country === r.country))
           || routesModel.uniqueRoutes.find((r) => !routesModel.degradedPrimaries.some((d) => d.country === r.country));
@@ -1262,10 +1410,31 @@
   function collectRoutesModel() {
     const sub = state?.subscription || {};
     const subRoutes = Array.isArray(sub.routes) ? sub.routes : [];
+    const nodeBanner = getActiveNodeStatusBanner(sub);
+    const bannerDegradedSet = new Set(
+      (nodeBanner?.degraded_nodes || []).map((n) => String(n?.node || '').trim().toUpperCase()).filter(Boolean)
+    );
+    const bannerRecoveredSet = new Set(
+      (nodeBanner?.recovered_nodes || []).map((n) => String(n?.node || '').trim().toUpperCase()).filter(Boolean)
+    );
+    const normalizeRoute = (r) => {
+      const code = String(r?.node || '').trim().toUpperCase();
+      let status = r?.status || 'unknown';
+      let statusLabel = r?.status_label || 'Проверяется';
+      if (code && bannerDegradedSet.has(code)) {
+        status = 'confirmed-degraded';
+        statusLabel = 'Временные просадки';
+      } else if (code && bannerRecoveredSet.has(code) && status !== 'degraded') {
+        status = 'ok';
+        statusLabel = 'Восстановлен';
+      }
+      return { ...r, status, status_label: statusLabel };
+    };
+
     const configured = (state?.devices || []).filter((d) => d && d.configured !== false && d.kind !== 'family_pending');
     const byDevice = [];
     for (const dev of configured) {
-      const rList = getDeviceRoutes(dev);
+      const rList = getDeviceRoutes(dev).map(normalizeRoute);
       if (!rList.length) continue;
       byDevice.push({
         slot: dev.slot,
@@ -1275,13 +1444,14 @@
       });
     }
     if (!byDevice.length && subRoutes.length) {
-      byDevice.push({ slot: 1, name: 'Основное устройство', kind: 'personal', routes: subRoutes });
+      byDevice.push({ slot: 1, name: 'Основное устройство', kind: 'personal', routes: subRoutes.map(normalizeRoute) });
     }
 
     const roleOrder = { primary: 0, reserve: 1, edge: 2 };
     const uniqueMap = new Map();
     const primaryMap = new Map();
     const signatures = new Set();
+    const isBadStatus = (st) => st === 'degraded' || st === 'confirmed-degraded';
 
     for (const d of byDevice) {
       const sig = d.routes.map((r) => `${r.role}:${r.node || r.country}`).join('|');
@@ -1305,7 +1475,10 @@
         }
         const entry = uniqueMap.get(key);
         entry.roleRank = Math.min(entry.roleRank, roleOrder[r.role] ?? 9);
-        if (r.status === 'degraded') {
+        if (r.status === 'confirmed-degraded') {
+          entry.status = 'confirmed-degraded';
+          entry.status_label = r.status_label || 'Временные просадки';
+        } else if (r.status === 'degraded' && entry.status !== 'confirmed-degraded') {
           entry.status = 'degraded';
           entry.status_label = r.status_label || 'Просадки в РФ';
         }
@@ -1323,8 +1496,8 @@
       return a.country.localeCompare(b.country, 'ru');
     });
     const uniquePrimaries = [...primaryMap.values()];
-    const degradedPrimaries = uniquePrimaries.filter((r) => r.status === 'degraded');
-    const anyDegraded = uniqueRoutes.some((r) => r.status === 'degraded');
+    const degradedPrimaries = uniquePrimaries.filter((r) => isBadStatus(r.status));
+    const anyDegraded = uniqueRoutes.some((r) => isBadStatus(r.status));
     const hasMultiDeviceDiff = byDevice.length > 1 && (signatures.size > 1 || uniqueRoutes.length > 3);
 
     return { byDevice, uniqueRoutes, uniquePrimaries, degradedPrimaries, anyDegraded, hasMultiDeviceDiff };
@@ -1890,9 +2063,16 @@
 
   function openTroubleshootSheet() {
     sendEvent('troubleshoot', true);
-    const routes = state?.subscription?.routes || [];
+    const sub = state?.subscription || {};
+    const banner = getActiveNodeStatusBanner(sub);
+    const bannerAlt = banner?.healthy_alternatives?.[0];
+    const routes = sub.routes || [];
     const altRoute = routes.find((r) => r.role === 'edge' && r.status === 'ok') || routes.find((r) => r.role === 'reserve');
-    const altHint = altRoute ? `Попробуйте включить <b>${esc(altRoute.country)}</b> (${esc(altRoute.filename || altRoute.title)}).` : 'Попробуйте переключить тумблер на резервную или доп. страну.';
+    const altHint = bannerAlt
+      ? `Попробуйте включить <b>${esc(bannerAlt.badge || bannerAlt.country)}</b> — сейчас эта локация работает стабильно.`
+      : altRoute
+        ? `Попробуйте включить <b>${esc(altRoute.country)}</b> (${esc(altRoute.filename || altRoute.title)}).`
+        : 'Попробуйте переключить тумблер на резервную или доп. страну.';
     resetSheetTransform();
     $('sheet-content').innerHTML = `
       <h2 id="sheet-title">Быстрая диагностика</h2>
@@ -2694,6 +2874,23 @@
     $('card-node-btn').onclick = () => {
       if (!$('card-node-btn').disabled) openRoutesSheet();
     };
+  }
+
+  const barnumCardEl = $('barnum-card');
+  if (barnumCardEl) {
+    const openRoutesFromBarnum = () => {
+      if (barnumCardEl.dataset.statusMode) {
+        haptic('light');
+        openRoutesSheet();
+      }
+    };
+    barnumCardEl.onclick = openRoutesFromBarnum;
+    barnumCardEl.addEventListener('keydown', (e) => {
+      if (barnumCardEl.dataset.statusMode && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        openRoutesFromBarnum();
+      }
+    });
   }
 
   if ($('promo-apply-btn')) {

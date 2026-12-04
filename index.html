@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" id="meta-theme-color" content="#cbb8a4">
   <title>neXus Ray · ЛК</title>
-  <link rel="stylesheet" href="styles.css?v=31">
+  <link rel="stylesheet" href="styles.css?v=32">
   <script src="https://telegram.org/js/telegram-web-app.js?63"></script>
 </head>
 <body>
@@ -86,10 +86,13 @@
       <section id="home-view" class="view active">
         <div id="barnum-card" class="barnum-card">
           <div class="barnum-head">
-            <span class="siri-orb" aria-hidden="true"></span>
+            <span id="barnum-orb" class="siri-orb" aria-hidden="true"></span>
             <h1 id="viewer-name">Добро пожаловать</h1>
+            <span id="barnum-chevron" class="barnum-chevron" hidden aria-hidden="true">›</span>
           </div>
+          <div id="barnum-degraded-chips" class="barnum-chips" hidden></div>
           <p id="barnum-text" class="barnum-text">Тихий сигнал, быстрый маршрут и ничего лишнего.</p>
+          <div id="barnum-chips" class="barnum-chips" hidden></div>
         </div>
 
         <!-- Hero Subscription Card -->
@@ -462,6 +465,6 @@
     <b id="activity-text">Выполняем…</b>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=31"></script>
+  <script src="app.js?v=32"></script>
 </body>
 </html>
