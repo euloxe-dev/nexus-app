@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" id="meta-theme-color" content="#cbb8a4">
   <title>neXus Ray · ЛК</title>
-  <link rel="stylesheet" href="styles.css?v=32">
+  <link rel="stylesheet" href="styles.css?v=33">
   <script src="https://telegram.org/js/telegram-web-app.js?63"></script>
 </head>
 <body>
@@ -19,7 +19,7 @@
   </div>
 
   <svg class="svg-sprite" aria-hidden="true">
-    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0 2 5.3M20 4v7h-7"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.7M20 4v4.7h-4.7"/></symbol>
     <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM17 17h3v3h-3zM14 20h3"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></symbol>
     <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/></symbol>
@@ -311,7 +311,7 @@
         </div>
 
         <p class="legal">
-          Оплачивая подписку, вы соглашаетесь с <a id="inline-offer-link" href="https://telegra.ph/Publichnaya-oferta-Polzovatelskoe-soglashenie-02-22" target="_blank" rel="noopener">публичной офертой</a>.
+          Оплачивая подписку, вы принимаете условия <a id="inline-offer-link" href="https://telegra.ph/Publichnaya-oferta-Polzovatelskoe-soglashenie-02-22" target="_blank" rel="noopener">публичной оферты</a> · <a id="inline-privacy-link" href="https://telegra.ph/Publichnaya-oferta-servisa-ZeroLags-08-04" target="_blank" rel="noopener">политика конфиденциальности</a>.
         </p>
       </section>
 
@@ -436,6 +436,14 @@
             </div>
             <em aria-hidden="true">›</em>
           </button>
+          <button id="privacy-link" type="button">
+            <span class="action-icon" aria-hidden="true"><svg><use href="#i-shield"></use></svg></span>
+            <div>
+              <b>Политика конфиденциальности</b>
+              <small>обработка и защита данных</small>
+            </div>
+            <em aria-hidden="true">›</em>
+          </button>
         </div>
         <p class="build">neXus Ray</p>
       </section>
@@ -465,6 +473,6 @@
     <b id="activity-text">Выполняем…</b>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=32"></script>
+  <script src="app.js?v=33"></script>
 </body>
 </html>

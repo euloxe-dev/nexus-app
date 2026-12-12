@@ -14,10 +14,33 @@
   const esc = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
   const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 
+  function syncTelegramInsets() {
+    if (!tg) return;
+    const rootStyle = document.documentElement.style;
+    const sa = tg.safeAreaInset || {};
+    const csa = tg.contentSafeAreaInset || {};
+    if (Number.isFinite(sa.top)) rootStyle.setProperty('--app-safe-top', `${Math.max(0, Math.round(sa.top))}px`);
+    if (Number.isFinite(sa.bottom)) rootStyle.setProperty('--app-safe-bottom', `${Math.max(0, Math.round(sa.bottom))}px`);
+    if (Number.isFinite(csa.top)) rootStyle.setProperty('--app-content-safe-top', `${Math.max(0, Math.round(csa.top))}px`);
+    if (Number.isFinite(csa.bottom)) rootStyle.setProperty('--app-content-safe-bottom', `${Math.max(0, Math.round(csa.bottom))}px`);
+    document.documentElement.dataset.fullscreen = tg.isFullscreen ? '1' : '0';
+  }
+
   if (tg) {
     tg.ready();
     tg.expand();
     if (tg.isVersionAtLeast?.('7.7')) tg.disableVerticalSwipes?.();
+    const tgPlatform = String(tg.platform || '').toLowerCase();
+    const isMobileTg = tgPlatform === 'ios' || tgPlatform === 'android';
+    if (isMobileTg && tg.isVersionAtLeast?.('8.0') && typeof tg.requestFullscreen === 'function' && !tg.isFullscreen) {
+      try { tg.requestFullscreen(); } catch (_) {}
+    }
+    syncTelegramInsets();
+    tg.onEvent?.('fullscreenChanged', syncTelegramInsets);
+    tg.onEvent?.('fullscreenFailed', syncTelegramInsets);
+    tg.onEvent?.('safeAreaChanged', syncTelegramInsets);
+    tg.onEvent?.('contentSafeAreaChanged', syncTelegramInsets);
+    tg.onEvent?.('viewportChanged', syncTelegramInsets);
   }
 
   const THEME_STORAGE_KEY = 'nexus_theme_pref';
@@ -2958,9 +2981,14 @@
   $('support-link').onclick = openSupport;
 
   const OFFER_URL = 'https://telegra.ph/Publichnaya-oferta-Polzovatelskoe-soglashenie-02-22';
+  const PRIVACY_URL = 'https://telegra.ph/Publichnaya-oferta-servisa-ZeroLags-08-04';
   $('offer-link').onclick = () => openExternal(OFFER_URL);
+  if ($('privacy-link')) $('privacy-link').onclick = () => openExternal(PRIVACY_URL);
   if ($('inline-offer-link')) {
     $('inline-offer-link').onclick = (e) => { e.preventDefault(); openExternal(OFFER_URL); };
+  }
+  if ($('inline-privacy-link')) {
+    $('inline-privacy-link').onclick = (e) => { e.preventDefault(); openExternal(PRIVACY_URL); };
   }
   if ($('open-payment')) {
     $('open-payment').onclick = () => { if (pendingPayment?.confirmation_url) openExternal(pendingPayment.confirmation_url); };
