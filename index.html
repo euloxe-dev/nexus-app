@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" id="meta-theme-color" content="#cbb8a4">
+  <meta name="theme-color" id="meta-theme-color" content="#c7d1ea">
   <title>neXus Ray · ЛК</title>
-  <link rel="stylesheet" href="styles.css?v=33">
+  <link rel="stylesheet" href="styles.css?v=34">
   <script src="https://telegram.org/js/telegram-web-app.js?63"></script>
 </head>
 <body>
@@ -127,7 +127,7 @@
             <button id="quick-qr" class="quick primary" type="button" data-action="qr">
               <span class="quick-icon" aria-hidden="true"><svg><use href="#i-qr"></use></svg></span>
               <span class="quick-copy">
-                <b id="quick-qr-title">Большой QR</b>
+                <b id="quick-qr-title">QR-код</b>
                 <small id="quick-qr-sub">все маршруты</small>
               </span>
             </button>
@@ -192,7 +192,10 @@
               <span id="traffic-total-pill" class="traffic-total-pill">— ГБ</span>
             </div>
           </div>
-          <div id="traffic-legend" class="traffic-legend" role="group" aria-label="Устройства на графике"></div>
+          <div class="traffic-legend-wrap">
+            <div id="traffic-legend" class="traffic-legend" role="group" aria-label="Устройства на графике"></div>
+            <button id="traffic-legend-more" class="legend-scroll-cue" type="button" hidden aria-label="Показать остальные устройства">›</button>
+          </div>
           <div id="traffic-chart-box" class="traffic-chart-box"></div>
         </section>
 
@@ -212,8 +215,8 @@
               <span class="mini-wallet-icon" aria-hidden="true"><svg><use href="#i-refresh"></use></svg></span>
               <em class="mini-badge teal">QR</em>
             </div>
-            <b>Сброс ключа</b>
-            <small>Перевыпуск</small>
+            <b>Перевыпуск</b>
+            <small>Новые ключи</small>
           </button>
 
           <button id="promo-wallet-action" class="mini-wallet" type="button" data-action="promo" hidden>
@@ -304,6 +307,15 @@
 
         <div id="plans-list" class="plan-list"></div>
 
+        <button id="change-tariff-btn" class="change-tariff-card" type="button" hidden>
+          <span class="action-icon" aria-hidden="true"><svg><use href="#i-repeat"></use></svg></span>
+          <div>
+            <b id="change-tariff-title">Сменить тариф</b>
+            <small id="change-tariff-sub">Выбрать другое количество устройств</small>
+          </div>
+          <em aria-hidden="true">›</em>
+        </button>
+
         <!-- Compact Promocode Entry -->
         <div id="plans-promo-box" class="promo-input-card">
           <input id="promo-code-input" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Есть промокод? Введите код">
@@ -317,10 +329,51 @@
 
       <!-- VIEW 4: MORE / PROFILE -->
       <section id="more-view" class="view">
-        <div class="view-head">
-          <div>
-            <h1>Профиль</h1>
-            <p id="profile-id">Telegram ID</p>
+        <div class="profile-hero-card">
+          <div class="profile-identity">
+            <div id="profile-avatar" class="profile-avatar" aria-hidden="true">
+              <span id="profile-avatar-initials">NR</span>
+            </div>
+            <div class="profile-identity-copy">
+              <div class="profile-name-row">
+                <h1 id="profile-name">Профиль</h1>
+                <div id="profile-status-pill" class="status-pill">
+                  <span class="status-dot"></span>
+                  <span id="profile-status-text">Активна</span>
+                </div>
+              </div>
+              <p id="profile-id">Telegram ID</p>
+            </div>
+          </div>
+
+          <div class="profile-sub-bar">
+            <div class="profile-sub-main">
+              <div class="profile-days-line">
+                <strong id="profile-days">—</strong>
+                <span id="profile-days-label">дней осталось</span>
+              </div>
+              <small id="profile-until">—</small>
+            </div>
+            <button id="profile-extend-btn" type="button" class="profile-extend-btn" data-go="plans">Продлить</button>
+          </div>
+
+          <div class="profile-details-grid">
+            <button type="button" class="profile-detail-cell" data-go="plans">
+              <small>Тариф</small>
+              <b id="profile-plan-val">—</b>
+            </button>
+            <button type="button" class="profile-detail-cell" data-go="devices">
+              <small>Устройства</small>
+              <b id="profile-devices-val">—</b>
+            </button>
+            <button type="button" class="profile-detail-cell" data-action="routes">
+              <small>Локации</small>
+              <b id="profile-routes-val">—</b>
+            </button>
+            <div class="profile-detail-cell static">
+              <small>Трафик · 7 дн.</small>
+              <b id="profile-traffic-val">—</b>
+            </div>
           </div>
         </div>
 
@@ -473,6 +526,6 @@
     <b id="activity-text">Выполняем…</b>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=33"></script>
+  <script src="app.js?v=34"></script>
 </body>
 </html>

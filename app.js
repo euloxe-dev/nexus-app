@@ -64,7 +64,7 @@
     }
     const resolved = resolveTheme(themePref);
     document.documentElement.dataset.theme = resolved;
-    const chromeColor = resolved === 'dark' ? '#161310' : '#cbb8a4';
+    const chromeColor = resolved === 'dark' ? '#080912' : '#c7d1ea';
     const metaTheme = $('meta-theme-color');
     if (metaTheme) metaTheme.setAttribute('content', chromeColor);
     tg?.setHeaderColor?.(chromeColor);
@@ -1248,22 +1248,22 @@
     const isDark = document.documentElement.dataset.theme === 'dark';
     const palette = isDark
       ? [
-          { stroke: '#2dd4a8', fillTop: 'rgba(45, 212, 168, 0.30)', fillBottom: 'rgba(45, 212, 168, 0.0)' },
-          { stroke: '#fb923c', fillTop: 'rgba(251, 146, 60, 0.26)', fillBottom: 'rgba(251, 146, 60, 0.0)' },
-          { stroke: '#ece3d8', fillTop: 'rgba(236, 227, 216, 0.22)', fillBottom: 'rgba(236, 227, 216, 0.0)' },
-          { stroke: '#818cf8', fillTop: 'rgba(129, 140, 248, 0.24)', fillBottom: 'rgba(129, 140, 248, 0.0)' },
-          { stroke: '#fbbf24', fillTop: 'rgba(251, 191, 36, 0.22)', fillBottom: 'rgba(251, 191, 36, 0.0)' },
-          { stroke: '#f472b6', fillTop: 'rgba(244, 114, 182, 0.22)', fillBottom: 'rgba(244, 114, 182, 0.0)' },
-          { stroke: '#38bdf8', fillTop: 'rgba(56, 189, 248, 0.22)', fillBottom: 'rgba(56, 189, 248, 0.0)' },
+          { stroke: '#9e91d8', fillTop: 'rgba(158, 145, 216, 0.34)', fillBottom: 'rgba(158, 145, 216, 0.0)' },
+          { stroke: '#7dd3fc', fillTop: 'rgba(125, 211, 252, 0.28)', fillBottom: 'rgba(125, 211, 252, 0.0)' },
+          { stroke: '#dde4f4', fillTop: 'rgba(221, 228, 244, 0.24)', fillBottom: 'rgba(221, 228, 244, 0.0)' },
+          { stroke: '#5eead4', fillTop: 'rgba(94, 234, 212, 0.24)', fillBottom: 'rgba(94, 234, 212, 0.0)' },
+          { stroke: '#c4b5fd', fillTop: 'rgba(196, 181, 253, 0.24)', fillBottom: 'rgba(196, 181, 253, 0.0)' },
+          { stroke: '#f9a8d4', fillTop: 'rgba(249, 168, 212, 0.22)', fillBottom: 'rgba(249, 168, 212, 0.0)' },
+          { stroke: '#fcd34d', fillTop: 'rgba(252, 211, 77, 0.22)', fillBottom: 'rgba(252, 211, 77, 0.0)' },
         ]
       : [
-          { stroke: '#0f9d7a', fillTop: 'rgba(15, 157, 122, 0.28)', fillBottom: 'rgba(15, 157, 122, 0.0)' },
-          { stroke: '#ea580c', fillTop: 'rgba(234, 88, 12, 0.24)', fillBottom: 'rgba(234, 88, 12, 0.0)' },
-          { stroke: '#191715', fillTop: 'rgba(25, 23, 21, 0.16)', fillBottom: 'rgba(25, 23, 21, 0.0)' },
-          { stroke: '#6366f1', fillTop: 'rgba(99, 102, 241, 0.20)', fillBottom: 'rgba(99, 102, 241, 0.0)' },
-          { stroke: '#d97706', fillTop: 'rgba(217, 119, 6, 0.20)', fillBottom: 'rgba(217, 119, 6, 0.0)' },
-          { stroke: '#db2777', fillTop: 'rgba(219, 39, 119, 0.18)', fillBottom: 'rgba(219, 39, 119, 0.0)' },
-          { stroke: '#0284c7', fillTop: 'rgba(2, 132, 199, 0.18)', fillBottom: 'rgba(2, 132, 199, 0.0)' },
+          { stroke: '#6d5eb0', fillTop: 'rgba(109, 94, 176, 0.28)', fillBottom: 'rgba(109, 94, 176, 0.0)' },
+          { stroke: '#2a436e', fillTop: 'rgba(42, 67, 110, 0.24)', fillBottom: 'rgba(42, 67, 110, 0.0)' },
+          { stroke: '#0d9488', fillTop: 'rgba(13, 148, 136, 0.22)', fillBottom: 'rgba(13, 148, 136, 0.0)' },
+          { stroke: '#4f46e5', fillTop: 'rgba(79, 70, 229, 0.20)', fillBottom: 'rgba(79, 70, 229, 0.0)' },
+          { stroke: '#0284c7', fillTop: 'rgba(2, 132, 199, 0.20)', fillBottom: 'rgba(2, 132, 199, 0.0)' },
+          { stroke: '#9333ea', fillTop: 'rgba(147, 51, 234, 0.18)', fillBottom: 'rgba(147, 51, 234, 0.0)' },
+          { stroke: '#d97706', fillTop: 'rgba(217, 119, 6, 0.18)', fillBottom: 'rgba(217, 119, 6, 0.0)' },
         ];
 
     const dayNames = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
@@ -1337,6 +1337,14 @@
     chartModel = { series, days, dayLongLabels, inactive, subStatus: sub.status, W, H, padL, plotW, xAt, yAt };
 
     const legendEl = $('traffic-legend');
+    const legendCue = $('traffic-legend-more');
+    const syncLegendScrollCue = () => {
+      if (!legendEl) return;
+      const canScroll = legendEl.scrollWidth > legendEl.clientWidth + 6;
+      const hasMoreRight = canScroll && (legendEl.scrollLeft + legendEl.clientWidth < legendEl.scrollWidth - 8);
+      legendEl.classList.toggle('is-scrollable', hasMoreRight);
+      if (legendCue) legendCue.hidden = !hasMoreRight;
+    };
     if (legendEl) {
       const prevScroll = legendEl.scrollLeft;
       const single = series.length <= 1;
@@ -1350,7 +1358,14 @@
         </button>`;
       }).join('');
       legendEl.scrollLeft = prevScroll;
-      legendEl.classList.toggle('is-scrollable', legendEl.scrollWidth > legendEl.clientWidth + 6);
+      legendEl.onscroll = syncLegendScrollCue;
+      if (legendCue) {
+        legendCue.onclick = () => {
+          haptic('light');
+          legendEl.scrollBy({ left: 165, behavior: 'smooth' });
+        };
+      }
+      requestAnimationFrame(syncLegendScrollCue);
 
       if (!single) {
         legendEl.querySelectorAll('[data-series-idx]').forEach((btn) => {
@@ -1588,10 +1603,10 @@
         ${renderDeviceMetaHtml(device, sub.status)}
         <div class="device-note">${note}</div>
         <div class="device-buttons">
-          <button type="button" class="accent" data-device="family-qr" data-slot="${device.slot}" data-owner="${device.owner_id}"${unavailable}>${icon('qr')} Большой QR</button>
+          <button type="button" class="accent" data-device="family-qr" data-slot="${device.slot}" data-owner="${device.owner_id}"${unavailable}>${icon('qr')} QR-код</button>
           <button type="button" class="accent" data-device="family-get" data-slot="${device.slot}" data-owner="${device.owner_id}"${unavailable}>${icon('download')} ${supportsNativeDownload() ? 'Скачать .zip' : 'Файлы в бот'}</button>
           <button type="button" data-device="family-rename" data-slot="${device.slot}" data-owner="${device.owner_id}"${unavailable}>${icon('edit')} Имя</button>
-          <button type="button" data-device="family-regenerate" data-slot="${device.slot}" data-owner="${device.owner_id}"${unavailable}>${icon('refresh')} Сброс</button>
+          <button type="button" data-device="family-regenerate" data-slot="${device.slot}" data-owner="${device.owner_id}"${unavailable}>${icon('refresh')} Перевыпуск</button>
           <button type="button" class="danger" data-device="family-leave" data-slot="${device.slot}" data-owner="${device.owner_id}">Выйти</button>
         </div>
       </article>`;
@@ -1635,10 +1650,10 @@
       </div>
       ${renderDeviceMetaHtml(device, sub.status)}
       <div class="device-buttons">
-        <button type="button" class="accent" data-device="qr" data-slot="${device.slot}"${dis}>${icon('qr')} Большой QR</button>
+        <button type="button" class="accent" data-device="qr" data-slot="${device.slot}"${dis}>${icon('qr')} QR-код</button>
         <button type="button" class="accent" data-device="get" data-slot="${device.slot}"${dis}>${icon('download')} ${supportsNativeDownload() ? 'Скачать .zip' : 'Файлы в бот'}</button>
         <button type="button" data-device="rename" data-slot="${device.slot}"${dis}>${icon('edit')} Имя</button>
-        <button type="button" data-device="regenerate" data-slot="${device.slot}"${dis}>${icon('refresh')} Сброс</button>
+        <button type="button" data-device="regenerate" data-slot="${device.slot}"${dis}>${icon('refresh')} Перевыпуск</button>
         <button type="button" class="danger" data-device="delete" data-slot="${device.slot}"${device.slot === 1 || !isSubActive ? ' disabled' : ''}>${icon('trash')} Удалить</button>
       </div>
     </article>`;
@@ -1708,6 +1723,12 @@
     const familyLimit = state.family_access?.plan_limit || 7;
     const hasActiveSub = !familyMember && ['active', 'frozen'].includes(sub.status);
     const isTrial = !familyMember && isTrialSubscription(sub);
+    const basePlanLimit = sub.status === 'expired'
+      ? ([1, 3, 7].includes(sub.remembered_device_limit) ? sub.remembered_device_limit : current)
+      : current;
+    const hasKnownPlan = !familyMember && !isTrial
+      && ['active', 'frozen', 'expired'].includes(sub.status)
+      && [1, 3, 7].includes(basePlanLimit);
 
     if (familyMember) selectedDevices = familyLimit;
     else if (![1, 3, 7].includes(selectedDevices)) {
@@ -1741,6 +1762,8 @@
     const selector = $('device-limit-selector');
     const limits = [1, 3, 7];
     const segIdx = Math.max(0, limits.indexOf(selectedDevices));
+    const showTopSelector = !hasKnownPlan && !familyMember;
+    selector.hidden = !showTopSelector;
     selector.classList.toggle('single', familyMember);
     selector.style.setProperty('--seg-idx', String(segIdx));
     selector.innerHTML = familyMember
@@ -1749,6 +1772,18 @@
           const isCurrentBadge = hasActiveSub && n === current && !isTrial;
           return `<button type="button" data-limit="${n}" aria-pressed="${n === selectedDevices}" class="${n === selectedDevices ? 'active' : ''}">${isCurrentBadge ? `${n} · сейчас` : `${n}\u00A0устр.`}</button>`;
         }).join('');
+
+    const changeBtn = $('change-tariff-btn');
+    if (changeBtn) {
+      const showChangeBtn = hasKnownPlan && selectedDevices === basePlanLimit;
+      changeBtn.hidden = !showChangeBtn;
+      if (showChangeBtn) {
+        const others = limits.filter((n) => n !== basePlanLimit).join(' или ');
+        if ($('change-tariff-sub')) {
+          $('change-tariff-sub').textContent = `Сейчас: ${deviceWord(basePlanLimit)} · выбрать ${others}\u00A0устр.`;
+        }
+      }
+    }
 
     // Trial users on 24h test can directly purchase 1 / 3 / 7 devices without forced change_plan!
     const changing = hasActiveSub && !isTrial && selectedDevices !== current;
@@ -1762,6 +1797,9 @@
     );
     const affectedSlots = Array.isArray(selectedOption.affected) ? selectedOption.affected : [];
     const expiredDowngradeConfirm = !hasActiveSub && !familyMember && !blockedByFamily && (selectedOption.needs_confirm || (!selectedOption.allowed && affectedSlots.length > 0));
+    const backBtnHtml = hasKnownPlan && selectedDevices !== basePlanLimit
+      ? `<button type="button" class="add-device" data-reset-limit="${basePlanLimit}" style="margin-top:8px">← Вернуться к тарифу ${basePlanLimit}\u00A0устр.</button>`
+      : '';
 
     const renderFamilyHint = (show) => {
       if (!familyHint) return;
@@ -1786,7 +1824,7 @@
       const blocked = frozen ? 'Сначала разморозьте подписку.' : selectedOption.reason;
       context.hidden = false;
       context.className = `plan-context${blocked ? ' blocked' : ''}`;
-      context.innerHTML = `<small>Изменение текущего тарифа</small><h2>${current} → ${deviceWord(selectedDevices)}</h2><p>Это не покупка: деньги не списываются. Остаток пересчитается по стоимости тарифа — примерно <b>${newDays}\u00A0дн.</b>${!frozen ? ` (до ${esc(newUntil)})` : ''}.</p>${blocked ? `<div class="plan-warning">${esc(blocked)}</div>` : '<div class="plan-safe">Ни один ключ не будет удалён автоматически.</div>'}<button type="button" data-change-plan ${blocked ? 'disabled' : ''}>Изменить лимит</button>${blocked && !frozen ? '<button type="button" class="add-device" data-go-devices style="margin-top:8px">Перейти к устройствам</button>' : ''}`;
+      context.innerHTML = `<small>Изменение текущего тарифа</small><h2>${current} → ${deviceWord(selectedDevices)}</h2><p>Это не покупка: деньги не списываются. Остаток пересчитается по стоимости тарифа — примерно <b>${newDays}\u00A0дн.</b>${!frozen ? ` (до ${esc(newUntil)})` : ''}.</p>${blocked ? `<div class="plan-warning">${esc(blocked)}</div>` : '<div class="plan-safe">Ни один ключ не будет удалён автоматически.</div>'}<button type="button" data-change-plan ${blocked ? 'disabled' : ''}>Изменить лимит</button>${blocked && !frozen ? '<button type="button" class="add-device" data-go-devices style="margin-top:8px">Перейти к устройствам</button>' : ''}${backBtnHtml}`;
       if (captionEl) captionEl.textContent = 'Смена лимита отделена от покупки времени.';
       if (listEl) listEl.innerHTML = '';
       return;
@@ -1797,8 +1835,8 @@
       context.hidden = false;
       context.className = 'plan-context blocked';
       context.innerHTML = blockedByFamily
-        ? `<small>Тариф недоступен</small><h2>${deviceWord(selectedDevices)}</h2><p>Семейные места принадлежат другим пользователям и не могут исчезнуть при покупке.</p><div class="plan-warning">${esc(selectedOption.reason)}</div><button type="button" class="add-device" data-go-devices style="margin-top:8px">Открыть устройства</button>`
-        : `<small>Тариф временно недоступен</small><h2>${deviceWord(selectedDevices)}</h2><div class="plan-warning">${esc(selectedOption.reason || 'Сначала освободите лишние места.')}</div>`;
+        ? `<small>Тариф недоступен</small><h2>${deviceWord(selectedDevices)}</h2><p>Семейные места принадлежат другим пользователям и не могут исчезнуть при покупке.</p><div class="plan-warning">${esc(selectedOption.reason)}</div><button type="button" class="add-device" data-go-devices style="margin-top:8px">Открыть устройства</button>${backBtnHtml}`
+        : `<small>Тариф временно недоступен</small><h2>${deviceWord(selectedDevices)}</h2><div class="plan-warning">${esc(selectedOption.reason || 'Сначала освободите лишние места.')}</div>${backBtnHtml}`;
       if (captionEl) captionEl.textContent = blockedByFamily ? 'Сначала освободите семейные места.' : 'Сначала освободите лишние места.';
       if (listEl) listEl.innerHTML = '';
       return;
@@ -1808,7 +1846,7 @@
       const names = affectedSlots.map((a) => `место ${a.slot} (${a.name})`).join(', ');
       context.hidden = false;
       context.className = 'plan-context blocked';
-      context.innerHTML = `<small>Понижение тарифа при продлении</small><h2>Переход на ${deviceWord(selectedDevices)}</h2><p>При оплате этого тарифа лишние устройства будут отключены: <b>${esc(names || 'слоты выше лимита')}</b>.</p><div class="plan-warning">Если хотите сохранить все устройства, выберите прежний тариф.</div>`;
+      context.innerHTML = `<small>Понижение тарифа при продлении</small><h2>Переход на ${deviceWord(selectedDevices)}</h2><p>При оплате этого тарифа лишние устройства будут отключены: <b>${esc(names || 'слоты выше лимита')}</b>.</p><div class="plan-warning">Если хотите сохранить все устройства, выберите прежний тариф.</div>${backBtnHtml}`;
       if (captionEl) captionEl.textContent = 'Выберите срок — лишние места будут отключены после оплаты.';
     } else if (familyMember) {
       context.hidden = false;
@@ -1820,12 +1858,21 @@
       context.className = 'plan-context';
       context.innerHTML = `<small>Переход с пробного доступа</small><h2>Выберите любой тариф</h2><p>Вы можете сразу оплатить ${deviceWord(selectedDevices)} — оставшиеся часы теста добавятся к подписке.</p>`;
       if (captionEl) captionEl.textContent = 'Оплата по СБП в 1 клик или картой.';
+    } else if (hasKnownPlan && selectedDevices !== basePlanLimit) {
+      context.hidden = false;
+      context.className = 'plan-context';
+      context.innerHTML = `<small>Новый тариф при продлении</small><h2>${deviceWord(selectedDevices)}</h2><p>Выберите срок оплаты для нового тарифа.</p>${backBtnHtml}`;
+      if (captionEl) captionEl.textContent = `Выбран тариф · ${deviceWord(selectedDevices)}.`;
     } else {
       context.hidden = true;
-      if (captionEl) captionEl.textContent = hasActiveSub ? 'Дни суммируются с текущим остатком.' : 'Выберите количество устройств и период.';
+      if (captionEl) {
+        captionEl.textContent = hasKnownPlan
+          ? `Ваш тариф · ${deviceWord(basePlanLimit)} · дни суммируются.`
+          : 'Выберите количество устройств и период.';
+      }
     }
 
-    renderFamilyHint(selectedDevices === 7 && !familyMember && !expiredDowngradeConfirm);
+    renderFamilyHint(selectedDevices === 7 && !familyMember && !expiredDowngradeConfirm && !(hasKnownPlan && basePlanLimit === 7));
 
     const defaultPct = { 1: 0, 3: 8, 6: 17, 12: 27 };
     if (listEl) {
@@ -1857,12 +1904,205 @@
     }
   }
 
+  function openChangeTariffSheet() {
+    if (!state) return;
+    const sub = state.subscription || {};
+    const current = sub.device_limit || 1;
+    const basePlanLimit = sub.status === 'expired'
+      ? ([1, 3, 7].includes(sub.remembered_device_limit) ? sub.remembered_device_limit : current)
+      : current;
+    const hasActiveSub = ['active', 'frozen'].includes(sub.status);
+    const frozen = sub.status === 'frozen';
+    const limits = [
+      { n: 1, title: '1 устройство', sub: 'Личный доступ на телефон или ПК' },
+      { n: 3, title: '3 устройства', sub: 'Телефон, ноутбук и планшет' },
+      { n: 7, title: '7 устройств · Семья', sub: 'Свои гаджеты и отдельные ключи близким' },
+    ];
+    let hasBlockedOption = false;
+    const rowsHtml = limits.map(({ n, title, sub: desc }) => {
+      const isCurrent = n === basePlanLimit;
+      const opt = state.plan_change?.[String(n)] || { allowed: true, reason: '', affected: [] };
+      const p1 = state.plans?.find((p) => p.months === 1)?.prices?.find((p) => p.devices === n);
+      const p12 = state.plans?.find((p) => p.months === 12)?.prices?.find((p) => p.devices === n);
+      const minPerMonth = p12 ? Math.max(1, Math.round(p12.amount / 12)) : (p1?.amount || 0);
+      const priceLabel = minPerMonth ? `от ${minPerMonth}\u00A0₽/мес.` : '';
+      const blockedByFamily = Boolean(opt.blocked_by_family ?? (opt.reason && /семейн/i.test(opt.reason)));
+      const affected = Array.isArray(opt.affected) ? opt.affected : [];
+      const needsConfirm = !hasActiveSub && !blockedByFamily && (opt.needs_confirm || (!opt.allowed && affected.length > 0));
+      const blockedReason = !isCurrent
+        ? (frozen && hasActiveSub ? 'Сначала разморозьте подписку.' : (!opt.allowed && !needsConfirm ? (opt.reason || 'Сначала освободите лишние места.') : ''))
+        : '';
+      if (blockedReason) hasBlockedOption = true;
+      const warnText = !isCurrent && needsConfirm
+        ? `При оплате отключатся лишние слоты (${affected.map((a) => a.name || `место ${a.slot}`).join(', ')})`
+        : '';
+      return `<button type="button" class="tariff-option${isCurrent ? ' is-current' : ''}${blockedReason ? ' is-blocked' : ''}" data-pick-tariff="${n}" ${isCurrent ? 'disabled' : ''}>
+        <div class="tariff-option-top">
+          <strong>${esc(title)}</strong>
+          ${isCurrent
+            ? '<span class="tariff-tag current">Текущий</span>'
+            : blockedReason
+              ? '<span class="tariff-tag blocked">Недоступно</span>'
+              : `<span class="tariff-tag price">${esc(priceLabel)}</span>`}
+        </div>
+        <small>${esc(desc)}</small>
+        ${blockedReason ? `<div class="tariff-reason">${esc(blockedReason)}</div>` : ''}
+        ${warnText ? `<div class="tariff-reason warn">${esc(warnText)}</div>` : ''}
+      </button>`;
+    }).join('');
+
+    resetSheetTransform();
+    $('sheet-content').innerHTML = `
+      <h2 id="sheet-title">Сменить тариф</h2>
+      <p>${hasActiveSub ? 'Остаток оплаченных дней автоматически пересчитается по стоимости нового тарифа — доплачивать не нужно.' : 'Выберите подходящий лимит устройств для продления подписки.'}</p>
+      <div class="tariff-options-list">${rowsHtml}</div>
+      <div class="sheet-actions">
+        ${hasBlockedOption ? '<button type="button" id="tariff-go-devices">Открыть устройства</button>' : ''}
+        <button type="button" class="primary" id="tariff-close">Закрыть</button>
+      </div>`;
+
+    $('sheet-content').querySelectorAll('[data-pick-tariff]').forEach((btn) => {
+      btn.onclick = () => {
+        const nextLimit = Number(btn.dataset.pickTariff);
+        if (![1, 3, 7].includes(nextLimit)) return;
+        selectedDevices = nextLimit;
+        hapticSelect();
+        closeSheet();
+        renderPlans();
+        bindDynamic();
+      };
+    });
+    if ($('tariff-go-devices')) {
+      $('tariff-go-devices').onclick = () => { closeSheet(); go('devices'); };
+    }
+    $('tariff-close').onclick = closeSheet;
+    showSheetModal($('tariff-close'));
+  }
+
   function renderMore() {
     const sub = state.subscription || {};
     const viewer = state.viewer || {};
+    const tgUser = tg?.initDataUnsafe?.user || {};
     const familyMember = state.access_mode === 'family_member';
-    const uname = viewer.username ? ` · @${viewer.username}` : '';
-    $('profile-id').textContent = `Telegram ID ${viewer.id}${uname}`;
+    const isActive = sub.status === 'active';
+    const isFrozen = sub.status === 'frozen';
+    const isExpired = sub.status === 'expired';
+    const isNone = sub.status === 'none' || sub.status === 'deleted' || sub.status === 'inactive';
+    const isTrial = !familyMember && isTrialSubscription(sub);
+
+    const fullName = [tgUser.first_name || viewer.first_name || '', tgUser.last_name || viewer.last_name || '']
+      .filter(Boolean).join(' ').trim() || 'Личный кабинет';
+    const username = tgUser.username || viewer.username || '';
+    const photoUrl = tgUser.photo_url || viewer.photo_url || '';
+    const initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || 'NR';
+
+    if ($('profile-name')) $('profile-name').textContent = fullName;
+    if ($('profile-id')) $('profile-id').textContent = username ? `@${username} · ID ${viewer.id}` : `Telegram ID ${viewer.id}`;
+
+    const avatarEl = $('profile-avatar');
+    if (avatarEl) {
+      if (photoUrl) {
+        if (avatarEl.dataset.photoUrl !== photoUrl) {
+          avatarEl.dataset.photoUrl = photoUrl;
+          avatarEl.innerHTML = `<img src="${esc(photoUrl)}" alt="" referrerpolicy="no-referrer">`;
+          const img = avatarEl.querySelector('img');
+          if (img) {
+            img.onerror = () => {
+              avatarEl.dataset.photoUrl = '';
+              avatarEl.innerHTML = `<span>${esc(initials)}</span>`;
+            };
+          }
+        }
+      } else {
+        avatarEl.dataset.photoUrl = '';
+        avatarEl.innerHTML = `<span>${esc(initials)}</span>`;
+      }
+    }
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const remSec = isFrozen ? Math.max(0, sub.frozen_seconds || 0) : Math.max(0, (sub.expires_at || 0) - nowSec);
+    const remHours = remSec > 0 ? Math.max(1, Math.ceil(remSec / 3600)) : 0;
+    const effectiveDays = isFrozen ? Math.ceil(remSec / 86400) : (sub.remaining_days || 0);
+    const expiringSoon = isActive && !isTrial && effectiveDays <= 5;
+
+    const pPill = $('profile-status-pill');
+    const pStatusText = $('profile-status-text');
+    if (pStatusText) {
+      pStatusText.textContent = isTrial
+        ? `Пробный · ${hourWord(remHours)}`
+        : expiringSoon
+          ? (remSec < 48 * 3600 ? `Истекает · ${hourWord(remHours)}` : `Истекает · ${effectiveDays}\u00A0дн.`)
+          : (statusText[sub.status] || sub.status);
+    }
+    if (pPill) {
+      const pillCls = isTrial ? 'active' : `${sub.status}${expiringSoon ? ' expiring' : ''}`;
+      pPill.className = `status-pill ${pillCls}`;
+    }
+
+    const pDays = $('profile-days');
+    const pDaysLbl = $('profile-days-label');
+    if (pDays && pDaysLbl) {
+      if (isActive && remSec > 0 && remSec < 48 * 3600) {
+        pDays.textContent = remHours;
+        pDaysLbl.textContent = pluralRu(remHours, 'час остался', 'часа осталось', 'часов осталось');
+      } else if (isFrozen) {
+        pDays.textContent = effectiveDays;
+        pDaysLbl.textContent = pluralRu(effectiveDays, 'день на паузе', 'дня на паузе', 'дней на паузе');
+      } else if (isNone) {
+        pDays.textContent = '0';
+        pDaysLbl.textContent = 'нет активного плана';
+      } else if (isExpired) {
+        pDays.textContent = '0';
+        pDaysLbl.textContent = 'подписка истекла';
+      } else {
+        pDays.textContent = effectiveDays;
+        pDaysLbl.textContent = daysRemainingLabel(effectiveDays);
+      }
+    }
+
+    const pUntil = $('profile-until');
+    if (pUntil) {
+      const proto = sub.protocol ? ' · AWG' : '';
+      if (isFrozen) pUntil.textContent = `Подписка на паузе${proto}`;
+      else if (isExpired && sub.expires_at) pUntil.textContent = `Истекла ${fmtDate(sub.expires_at)}${proto}`;
+      else if (isActive && sub.expires_at) pUntil.textContent = `Активна до ${remSec < 48 * 3600 ? fmtDateTime(sub.expires_at) : fmtDate(sub.expires_at)}${proto}`;
+      else pUntil.textContent = 'Выберите тариф для подключения';
+    }
+
+    const pExt = $('profile-extend-btn');
+    if (pExt) {
+      pExt.textContent = familyMember ? 'Семья' : (['active', 'frozen'].includes(sub.status) && !isTrial ? 'Продлить' : 'Подключить');
+    }
+
+    const routesModel = collectRoutesModel();
+    const totalTraffic7d = (state.devices || []).reduce((acc, d) => {
+      if (Array.isArray(d.traffic_daily_gb)) return acc + d.traffic_daily_gb.reduce((s, v) => s + (Number(v) || 0), 0);
+      return acc + (Number(d.traffic_up_gb_7d) || 0) + (Number(d.traffic_down_gb_7d) || 0);
+    }, 0);
+
+    if ($('profile-plan-val')) {
+      $('profile-plan-val').textContent = familyMember
+        ? 'Семейный'
+        : isTrial
+          ? 'Пробный 24\u00A0ч'
+          : isNone
+            ? 'Не выбран'
+            : deviceWord(sub.device_limit || 1);
+    }
+    if ($('profile-devices-val')) {
+      $('profile-devices-val').textContent = familyMember
+        ? slotWord(sub.occupied_slots || 1)
+        : `${sub.occupied_slots || 0} из ${sub.device_limit || 0}`;
+    }
+    if ($('profile-routes-val')) {
+      const rn = routesModel.uniqueRoutes.length;
+      $('profile-routes-val').textContent = rn
+        ? `${rn}\u00A0${pluralRu(rn, 'страна', 'страны', 'стран')}`
+        : '—';
+    }
+    if ($('profile-traffic-val')) {
+      $('profile-traffic-val').textContent = state.traffic_real ? fmtTraffic(totalTraffic7d) : '—';
+    }
 
     $('metric-one-label').textContent = familyMember ? 'Доступ' : 'Заморозка';
     $('metric-one-icon').innerHTML = icon(familyMember ? 'family' : 'snow');
@@ -1910,11 +2150,11 @@
           : 'Удалить сохранённый способ оплаты';
       }
     }
-    const routesModel = collectRoutesModel();
+    const routesModelMore = collectRoutesModel();
     if ($('profile-routes-sub')) {
-      const n = routesModel.uniqueRoutes.length;
+      const n = routesModelMore.uniqueRoutes.length;
       $('profile-routes-sub').textContent = n
-        ? `${n}\u00A0${pluralRu(n, 'страна', 'страны', 'стран')}${routesModel.byDevice.length > 1 ? ` на ${routesModel.byDevice.length}\u00A0устр.` : ''}`
+        ? `${n}\u00A0${pluralRu(n, 'страна', 'страны', 'стран')}${routesModelMore.byDevice.length > 1 ? ` на ${routesModelMore.byDevice.length}\u00A0устр.` : ''}`
         : 'Доступность ваших локаций';
     }
     applyTheme(themePref, false);
@@ -1974,6 +2214,14 @@
     });
     const changePlan = document.querySelector('[data-change-plan]');
     if (changePlan) changePlan.onclick = confirmPlanChange;
+    document.querySelectorAll('[data-reset-limit]').forEach((b) => {
+      b.onclick = () => {
+        selectedDevices = Number(b.dataset.resetLimit) || selectedDevices;
+        hapticSelect();
+        renderPlans();
+        bindDynamic();
+      };
+    });
     document.querySelectorAll('[data-device]').forEach((b) => {
       b.onclick = () => devicePrompt(b.dataset.device, Number(b.dataset.slot), Number(b.dataset.owner || 0));
     });
@@ -2104,7 +2352,7 @@
         <div class="guide-step"><b>1</b><div><b>Включён только один тумблер.</b> Два активных маршрута одновременно мешают друг другу.</div></div>
         <div class="guide-step"><b>2</b><div><b>Смените страну.</b> ${altHint}</div></div>
         <div class="guide-step"><b>3</b><div><b>Переключите сеть</b> (Wi-Fi ↔ мобильная сеть или авиарежим на 5 секунд).</div></div>
-        <div class="guide-step"><b>4</b><div><b>Обновите ключи.</b> Если давно не обновляли — нажмите «Сброс» на карточке устройства (старый ключ продолжит работать ещё 30\u00A0мин).</div></div>
+        <div class="guide-step"><b>4</b><div><b>Обновите ключи.</b> Если давно не обновляли — нажмите «Перевыпуск» на карточке устройства (старый ключ продолжит работать ещё 30\u00A0мин).</div></div>
       </div>
       <div class="sheet-actions">
         <button type="button" id="tr-support">Написать в поддержку</button>
@@ -2143,7 +2391,7 @@
         installer: installers.android !== false ? { platform: 'android', title: 'EX WG 1.0 для Android', sub: 'Рекомендуемый APK · придёт прямо в чат' } : null,
         steps: [
           'Установите <b>EX WG 1.0</b> (кнопка выше) или <b>AmneziaWG</b> из Google Play / GitHub APK.',
-          `Нажмите <b>«Файлы в бот»</b> (${whereButtons}) и сохраните <code>neXusRay.zip</code> (или отсканируйте «Большой QR»).`,
+          `Нажмите <b>«Скачать .zip»</b> (${whereButtons}) и сохраните <code>neXusRay.zip</code> (или отсканируйте «QR-код»).`,
           'В приложении нажмите <b>«+»</b> → <b>«Импорт из файла»</b> и выберите скачанный архив. Включайте по одному тумблеру.',
         ],
         links: [
@@ -2353,7 +2601,7 @@
   }
 
   async function openQrModal(slot = 1, ownerId = 0, freshNotice = '') {
-    const data = await runAction('qr', { slot, owner_id: ownerId || undefined }, { refresh: false, progress: 'Готовим большой QR-код…', notifySuccess: false });
+    const data = await runAction('qr', { slot, owner_id: ownerId || undefined }, { refresh: false, progress: 'Готовим QR-код…', notifySuccess: false });
     if (!data || !data.items?.length) return;
     let idx = 0;
     const items = data.items;
@@ -2400,12 +2648,8 @@
         <div class="qr-hint">Приложение <b>EX WG</b> или <b>AmneziaWG</b> → <b>«+»</b> → <b>Сканировать QR-код</b></div>
       </div>
       <div class="sheet-actions">
-        <button type="button" id="qr-send-files">${supportsNativeDownload() ? 'Скачать .zip' : 'Архив в бот'}</button>
+        <button type="button" id="qr-send-files">${supportsNativeDownload() ? 'Скачать .zip' : 'Файлы в бот'}</button>
         <button type="button" class="primary" id="qr-done">Готово</button>
-      </div>
-      <div class="qr-separate-row">
-        ${supportsNativeDownload() ? '<button type="button" class="qr-separate-btn" id="qr-send-bot">Архив в бот</button>' : ''}
-        <button type="button" class="qr-separate-btn" id="qr-send-separate">Файлы .conf по отдельности</button>
       </div>`;
 
     const tabsEl = $('qr-tabs');
@@ -2485,8 +2729,6 @@
 
     $('qr-done').onclick = closeSheet;
     $('qr-send-files').onclick = () => (supportsNativeDownload() ? downloadConfigZipDirect(slot, ownerId) : sendFiles(false));
-    if ($('qr-send-bot')) $('qr-send-bot').onclick = () => sendFiles(false);
-    $('qr-send-separate').onclick = () => sendFiles(true);
     showSheetModal($('qr-done'));
   }
 
@@ -2502,7 +2744,7 @@
     }
     const own = (state.devices || []).filter((d) => !d.kind || d.kind === 'personal');
     if (own.length === 1) { openQrModal(own[0].slot, 0); return; }
-    go('devices'); notify('Выберите устройство для показа большого QR.');
+    go('devices'); notify('Выберите устройство для показа QR-кода.');
   }
 
   async function startPurchase(months, confirmDowngrade = false) {
@@ -2570,7 +2812,7 @@
 
   function confirmRegenerate() {
     if (state?.subscription?.status !== 'active') {
-      notify('Сброс ключа доступен только для активной подписки.');
+      notify('Перевыпуск ключа доступен только для активной подписки.');
       return;
     }
     if (state.access_mode === 'family_member') {
@@ -2688,39 +2930,11 @@
     const isDanger = ['delete', 'regenerate', 'revoke-family', 'cancel-invite', 'family-regenerate', 'family-leave'].includes(action);
     const isGet = action === 'get' || action === 'family-get';
     if (isGet && supportsNativeDownload()) {
-      resetSheetTransform();
-      $('sheet-content').innerHTML = `
-        <h2 id="sheet-title">Файлы подключения</h2>
-        <p>Скачайте <b>neXusRay.zip</b> для «${esc(device?.name || `Место ${slot}`)}» прямо на телефон (удобно на iPhone) или отправьте файлы в чат с ботом.</p>
-        <div class="sheet-pay-stack">
-          <button type="button" class="sbp-primary" id="dl-direct-zip">Скачать neXusRay.zip</button>
-          <button type="button" id="dl-bot-zip">Отправить архив в бот</button>
-          <button type="button" id="dl-bot-sep">Отдельные .conf в бот</button>
-          <button type="button" class="cancel-link" id="dl-cancel">Отмена</button>
-        </div>`;
-      $('dl-direct-zip').onclick = async () => { closeSheet(); await downloadConfigZipDirect(slot, ownerId); };
-      $('dl-bot-zip').onclick = async () => {
-        const r = await runAction('devices', { action, slot, owner_id: ownerId || undefined }, { progress: 'Отправляем архив в чат…', notifySuccess: false });
-        if (r) showDeliveryResult(r.message);
-      };
-      $('dl-bot-sep').onclick = async () => {
-        const r = await runAction('devices', { action, slot, owner_id: ownerId || undefined, separate_files: true }, { progress: 'Отправляем отдельные .conf…', notifySuccess: false });
-        if (r) showDeliveryResult(r.message);
-      };
-      $('dl-cancel').onclick = closeSheet;
-      showSheetModal($('dl-direct-zip'));
+      downloadConfigZipDirect(slot, ownerId);
       return;
     }
     const actions = [
       { id: 'cancel', label: 'Отмена', run: closeSheet },
-      ...(isGet ? [{
-        id: 'sep',
-        label: 'По отдельности',
-        run: async () => {
-          const r = await runAction('devices', { action, slot, owner_id: ownerId || undefined, separate_files: true }, { progress: 'Отправляем отдельные .conf…', notifySuccess: false });
-          if (r) showDeliveryResult(r.message);
-        },
-      }] : []),
       {
         id: 'go',
         label,
@@ -2966,6 +3180,8 @@
     }
   });
 
+  if ($('change-tariff-btn')) $('change-tariff-btn').onclick = openChangeTariffSheet;
+
   initSheetDrag();
   initVisualViewport();
   const scheduleChartRender = () => {
@@ -2974,6 +3190,19 @@
   };
   window.addEventListener('resize', scheduleChartRender);
   tg?.onEvent?.('viewportChanged', scheduleChartRender);
+  if (typeof ResizeObserver === 'function' && $('traffic-chart-box')) {
+    let lastBoxW = 0, lastBoxH = 0;
+    const ro = new ResizeObserver((entries) => {
+      const r = entries[0]?.contentRect;
+      if (!r || r.width < 10 || r.height < 10) return;
+      const rw = Math.round(r.width), rh = Math.round(r.height);
+      if (Math.abs(rw - lastBoxW) > 2 || Math.abs(rh - lastBoxH) > 2) {
+        lastBoxW = rw; lastBoxH = rh;
+        scheduleChartRender();
+      }
+    });
+    ro.observe($('traffic-chart-box'));
+  }
 
   $('refresh').onclick = () => { haptic('light'); load(); };
   $('sheet-close').onclick = closeSheet;
